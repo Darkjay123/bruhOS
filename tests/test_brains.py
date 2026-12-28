@@ -153,6 +153,13 @@ def test_rules_take_get_static_location_still_picks_up():
         ("walk_toward", {"target": "red_block"}), ("grab", {})]
 
 
+def test_rules_take_get_relative_location_still_picks_up():
+    assert _rules_calls("Get the red block that is next to the box.") == [
+        ("walk_toward", {"target": "red_block"}), ("grab", {})]
+    assert _rules_calls("Take the blue block closest to the box.") == [
+        ("walk_toward", {"target": "blue_block"}), ("grab", {})]
+
+
 def test_rules_take_get_negated_delivery_still_picks_up():
     assert _rules_calls("Get the red block without putting it in the box.") == [
         ("walk_toward", {"target": "red_block"}), ("grab", {})]

@@ -27,6 +27,17 @@ def _c(skill: str, **args: Any) -> SkillCall:
     return SkillCall(skill, args)
 
 
+def _first_delivery_dest(s: str):
+    """First `into|to <container>` match that names a destination: skips a `to`
+    that belongs to a relative-location phrase such as `next to the box`."""
+    for m in re.finditer(r"\b(into|to)\s+(the\s+)?(box|bin|basket)\b", s):
+        words = s[: m.start()].split()
+        if m.group(1) == "to" and words and words[-1] in ("next", "closest", "adjacent", "nearest", "close"):
+            continue
+        return m
+    return None
+
+
 class RulesPlanner(Planner):
     name = "rules"
     version = "rules-0.1"
@@ -41,7 +52,7 @@ class RulesPlanner(Planner):
             return [_c("stand_up")]
 
         into_box = re.search(r"\b(in|into|inside|to)\s+(the\s+)?(box|bin|basket)\b", s)
-        into_box_dir = re.search(r"\b(into|to)\s+(the\s+)?(box|bin|basket)\b", s)
+        into_box_dir = _first_delivery_dest(s)
         take_get_negated = bool(into_box_dir and re.search(r"\b(without|don t|dont|not|never)\b", s[: into_box_dir.start()]))
         if take_get_box_ok := (into_box_dir and not take_get_negated and has("take", "get")):
             obj = _target(s[: into_box_dir.start()])
