@@ -41,7 +41,17 @@ class RulesPlanner(Planner):
             return [_c("stand_up")]
 
         into_box = re.search(r"\b(in|into|inside|to)\s+(the\s+)?(box|bin|basket)\b", s)
-        if has("put", "place", "drop", "bring", "move", "carry", "throw", "take", "get") and into_box:
+        into_box_dir = re.search(r"\b(into|to)\s+(the\s+)?(box|bin|basket)\b", s)
+        take_get_negated = bool(into_box_dir and re.search(r"\b(without|don t|dont|not|never)\b", s[: into_box_dir.start()]))
+        if take_get_box_ok := (into_box_dir and not take_get_negated and has("take", "get")):
+            obj = _target(s[: into_box_dir.start()])
+            if obj in (None, "line") or has(" it "):
+                if obs.holding:
+                    return [_c("walk_toward", target="box"), _c("release")]
+                obj = obj if obj not in (None, "line") else "block"
+            return [_c("detect", target=obj), _c("walk_toward", target=obj), _c("grab"),
+                    _c("walk_toward", target="box"), _c("release")]
+        if has("put", "place", "drop", "bring", "move", "carry", "throw") and into_box:
             obj = _target(s[: into_box.start()])
             if obj in (None, "line") or has(" it "):
                 if obs.holding:

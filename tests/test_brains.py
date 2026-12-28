@@ -144,3 +144,15 @@ def test_rules_take_without_box_destination_still_picks_up():
 def test_rules_take_it_to_box_while_holding_releases():
     assert _rules_calls("Take it to the box.", holding="red_block") == [
         ("walk_toward", {"target": "box"}), ("release", {})]
+
+
+def test_rules_take_get_static_location_still_picks_up():
+    assert _rules_calls("Take the red block in the box.") == [
+        ("walk_toward", {"target": "red_block"}), ("grab", {})]
+    assert _rules_calls("Get the red block in the box.") == [
+        ("walk_toward", {"target": "red_block"}), ("grab", {})]
+
+
+def test_rules_take_get_negated_delivery_still_picks_up():
+    assert _rules_calls("Get the red block without putting it in the box.") == [
+        ("walk_toward", {"target": "red_block"}), ("grab", {})]
