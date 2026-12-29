@@ -163,3 +163,18 @@ def test_rules_take_get_relative_location_still_picks_up():
 def test_rules_take_get_negated_delivery_still_picks_up():
     assert _rules_calls("Get the red block without putting it in the box.") == [
         ("walk_toward", {"target": "red_block"}), ("grab", {})]
+
+def test_rules_take_delivery_ignores_late_pronoun_reference():
+    # "leave it there" names the held ball only after the destination, so the
+    # planner must still deliver red_block instead of releasing what is held.
+    assert _rules_calls("Take the red block into the box and leave it there.", holding="blue_ball") == [
+        ("detect", {"target": "red_block"}), ("walk_toward", {"target": "red_block"}), ("grab", {}),
+        ("walk_toward", {"target": "box"}), ("release", {})]
+
+
+def test_rules_take_delivery_honours_trailing_release_negation():
+    # A release veto stated after the destination still counts: carry it, keep it.
+    carry = [("walk_toward", {"target": "red_block"}), ("grab", {})]
+    assert _rules_calls("Take the red block to the box, don't drop it.") == carry
+    assert _rules_calls("Get the red block to the box without releasing it.") == carry
+
